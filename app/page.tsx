@@ -22,32 +22,27 @@ function Download({href, name, id, hidden, children}: {href: string; name: strin
 function PromptButton({text}: {text: string}) {
   const [open, setOpen] = useState(false)
   const [closing, setClosing] = useState(false)
-
   const close = useCallback(() => {
     setClosing(true)
     setTimeout(() => {setOpen(false); setClosing(false)}, 150)
   }, [])
-
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {if (e.key === 'Escape') close()}
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
   }, [open, close])
-
   useEffect(() => {
     if (!open) return
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {document.body.style.overflow = prev}
   }, [open])
-
   const q = encodeURIComponent(text)
   const providers = [{name: 'Perplexity', by: 'answer engine', tag: 'P', bg: '#20808d', fg: '#fff', href: `https://www.perplexity.ai/search?q=${q}`},{name: 'Grok', by: 'xAI', tag: 'G', bg: '#ededed', fg: '#000', href: `https://grok.com/?q=${q}`},{name: 'Google AI', by: 'AI Mode', tag: 'G', bg: '#4285f4', fg: '#fff', href: `https://www.google.com/search?udm=50&q=${q}`},{name: 'ChatGPT', by: 'OpenAI', tag: 'GPT', bg: '#10a37f', fg: '#fff', href: `https://chatgpt.com/?q=${q}`}]
-
   return (
     <>
-      <button type="button" className="ml-auto inline-flex items-center gap-1.5 whitespace-nowrap" title="create this avatar with AI" onClick={() => setOpen(true)}><CoonDevIcon.I002453 className="w-4 h-4" />prompt</button>
+      <button type="button" className="ml-auto inline-flex items-center gap-1.5 whitespace-nowrap" title="create this avatar with AI" onClick={() => setOpen(true)}><svg viewBox="0 0 1024 1024" fill="none" className="w-4 h-4"><path fill="currentColor" fillRule="evenodd" clipRule="evenodd" d="M448.2 384.1q9 0 17.1 5.4T477 403l201.6 470.7q5.4 12.6.45 24.75T662.4 916q-12.6 4.5-24.75 0t-17.55-17.1l-58.5-137.7H334.8l-59.4 137.7q-4.5 12.6-17.1 17.1t-24.3 0q-12.6-5.4-17.55-17.55t.45-24.75L418.5 403l2.7-3.6q3.6-7.2 10.8-11.25t16.2-4.05m358.2 224.1q13.5 0 22.5 9.45t9 22.05v246.6q0 13.5-9 22.95t-22.5 9.45-22.5-9.45-9-22.95V639.7q0-12.6 9-22.05t22.5-9.45m-444.6 89.1h171.9l-85.5-200.7zM112.5 371.5q4.5 0 7.2 2.25t4.5 7.65q11.7 55.8 22.05 67.05t67.05 22.95q5.4.9 8.1 4.05t2.7 7.65-2.7 7.65-8.1 4.05q-56.7 10.8-67.95 22.5t-21.15 68.4q-1.8 4.5-4.95 7.2t-6.75 2.7q-4.5 0-7.65-2.7t-4.05-7.2Q90 529 79.2 517.75T10.8 494.8q-5.4-.9-8.1-4.05T0 483.1t2.7-7.65 8.1-4.05q57.6-11.7 67.5-22.95t22.5-67.05q.9-4.5 4.05-7.2t7.65-2.7m693.9 102.6q13.5 0 22.5 9t9 22.5v22.5q0 13.5-9 22.5t-22.5 9-22.5-9-9-22.5v-22.5q0-13.5 9-22.5t22.5-9M264.6 102.4q6.3 0 10.35 3.6t5.85 10.8q16.2 77.4 31.05 93.6t94.05 32.4q7.2 1.8 11.25 5.85t4.05 11.25q0 6.3-4.05 10.35t-11.25 5.85q-79.2 14.4-94.95 30.6t-30.15 95.4q-1.8 7.2-5.85 10.35t-10.35 3.15-10.8-3.15-5.4-9.45q-15.3-80.1-30.6-95.85t-95.4-31.05q-7.2-1.8-11.25-6.3t-4.05-9.9q0-6.3 4.05-10.8t11.25-6.3q80.1-16.2 94.5-32.4t31.5-93.6q.9-6.3 5.4-10.35t10.8-4.05"/></svg>prompt</button>
       {open && (
         <div className={'pmodal' + (closing ? ' closing' : '')} role="dialog" aria-modal="true" aria-label="create this avatar with AI" onClick={(e) => {if (e.target === e.currentTarget) close()}}>
           <div className="pbox">
@@ -62,7 +57,6 @@ function PromptButton({text}: {text: string}) {
             <div className="pgrid">
               {providers.map((p) => (
                 <a key={p.name} className="pgo" href={p.href} target="_blank" rel="noopener noreferrer" onClick={close}>
-                  
                   <span><b>{p.name}</b><small>{p.by}</small></span>
                   <span className="arrow" aria-hidden="true">↗</span>
                 </a>
@@ -117,6 +111,8 @@ const loadImage = (src: string) =>
     im.onerror = reject
     im.src = src
   })
+
+const PACKS = [{img: '1.webp', name: 'the whole set', href: 'https://t.me/addemoji/GrandTheftAutoViEmojis'},{img: '2.webp', name: 'buckme', href: 'https://t.me/addemoji/GrandTheftAutoViEmojisBuckme'},{img: '3.webp', name: 'love', href: 'https://t.me/addemoji/GrandTheftAutoViEmojisLove'}]
 
 const saveCanvas = (cv: HTMLCanvasElement, name: string) =>
   cv.toBlob((b) => {
@@ -273,6 +269,20 @@ export default function Home() {
 
         <p className="lead" id="lead">{lead}</p>
         <div className="grid" id="grid">{data?.avatars.map((a) => (<AvatarCard key={a.id} avatar={a} onOpen={setBig} />))}</div>
+
+        <section className="packs">
+          <h2>telegram emojis</h2>
+          <p className="lead">the same art as custom emoji packs for Telegram.</p>
+          <div className="packgrid">
+            {PACKS.map((p) => (
+              <a key={p.img} className="pack" href={p.href} target="_blank" rel="noopener noreferrer">
+                <img src={`${CDN}/${p.img}`} alt={`${p.name} emoji pack`} loading="lazy" />
+                <span><b>{p.name}</b><small>add to Telegram</small></span>
+                <span className="arrow" aria-hidden="true">↗</span>
+              </a>
+            ))}
+          </div>
+        </section>
 
         <footer>
           fan project, not affiliated with Rockstar Games. the avatars and game textures belong to
