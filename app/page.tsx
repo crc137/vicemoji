@@ -20,9 +20,59 @@ import { CDN } from "@/lib/site"
 function Download({href, name, id, hidden, children}: {href: string; name: string; id?: string; hidden?: boolean; children: ReactNode}) {return <a id={id}href={href}download={name}hidden={hidden}onClick={(e) => {e.preventDefault(); downloadFile(href, name)}}>{children}</a>}
 
 function PromptButton({text}: {text: string}) {
-  const [copied, setCopied] = useState(false)
-  const copy = () => navigator.clipboard.writeText(text).then(() => {setCopied(true); setTimeout(() => setCopied(false), 1500)})
-  return <button type="button" className="ml-auto inline-flex items-center gap-1.5 whitespace-nowrap" title="copy prompt" onClick={copy}><CoonDevIcon.I002453 className="w-4 h-4" />{copied ? 'copied' : 'prompt'}</button>
+  const [open, setOpen] = useState(false)
+  const [closing, setClosing] = useState(false)
+
+  const close = useCallback(() => {
+    setClosing(true)
+    setTimeout(() => {setOpen(false); setClosing(false)}, 150)
+  }, [])
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {if (e.key === 'Escape') close()}
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  }, [open, close])
+
+  useEffect(() => {
+    if (!open) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {document.body.style.overflow = prev}
+  }, [open])
+
+  const q = encodeURIComponent(text)
+  const providers = [{name: 'Perplexity', by: 'answer engine', tag: 'P', bg: '#20808d', fg: '#fff', href: `https://www.perplexity.ai/search?q=${q}`},{name: 'Grok', by: 'xAI', tag: 'G', bg: '#ededed', fg: '#000', href: `https://grok.com/?q=${q}`},{name: 'Google AI', by: 'AI Mode', tag: 'G', bg: '#4285f4', fg: '#fff', href: `https://www.google.com/search?udm=50&q=${q}`},{name: 'ChatGPT', by: 'OpenAI', tag: 'GPT', bg: '#10a37f', fg: '#fff', href: `https://chatgpt.com/?q=${q}`}]
+
+  return (
+    <>
+      <button type="button" className="ml-auto inline-flex items-center gap-1.5 whitespace-nowrap" title="create this avatar with AI" onClick={() => setOpen(true)}><CoonDevIcon.I002453 className="w-4 h-4" />prompt</button>
+      {open && (
+        <div className={'pmodal' + (closing ? ' closing' : '')} role="dialog" aria-modal="true" aria-label="create this avatar with AI" onClick={(e) => {if (e.target === e.currentTarget) close()}}>
+          <div className="pbox">
+            <div className="phead">
+              <div>
+                <h3>create this avatar with AI</h3>
+                <p className="pnote">pick a service — it opens with the prompt and starts generating</p>
+              </div>
+              <button type="button" className="pclose" aria-label="close" onClick={close} autoFocus>×</button>
+            </div>
+            <div className="pprompt">{text}</div>
+            <div className="pgrid">
+              {providers.map((p) => (
+                <a key={p.name} className="pgo" href={p.href} target="_blank" rel="noopener noreferrer" onClick={close}>
+                  
+                  <span><b>{p.name}</b><small>{p.by}</small></span>
+                  <span className="arrow" aria-hidden="true">↗</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  )
 }
 
 type Avatar = {
