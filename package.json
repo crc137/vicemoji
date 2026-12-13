@@ -4,6 +4,14 @@
   "version": "26.1.0",
   "license": "Apache-2.0",
   "private": true,
+  "author": {
+    "name": "Coonlink Project Vicemoji Team",
+    "email": " support@coonlink.com",
+    "url": "https://github.com/coonlink"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  },
   "scripts": {
     "build": "next build",
     "dev": "next dev",
